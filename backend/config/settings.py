@@ -88,6 +88,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 #         }
 #     }
 
+
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if DATABASE_URL:
@@ -100,13 +101,21 @@ if DATABASE_URL:
             ssl_require=True,
         )
     }
-else:
+elif DEBUG:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+else:
+    raise RuntimeError(
+        "DATABASE_URL is missing. Configure Neon PostgreSQL in Render."
+    )
+
+print("DATABASE ENGINE:", DATABASES["default"]["ENGINE"])
+print("DATABASE NAME:", DATABASES["default"]["NAME"])
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
