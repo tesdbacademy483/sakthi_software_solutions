@@ -88,30 +88,23 @@ WSGI_APPLICATION = "config.wsgi.application"
 #         }
 #     }
 
+import os
+import dj_database_url
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-if DATABASE_URL:
-    import dj_database_url
-
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True,
-        )
-    }
-elif DEBUG:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
-    }
-else:
+if not DATABASE_URL:
     raise RuntimeError(
         "DATABASE_URL is missing. Configure Neon PostgreSQL in Render."
     )
+
+DATABASES = {
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True,
+    )
+}
 
 print("DATABASE ENGINE:", DATABASES["default"]["ENGINE"])
 print("DATABASE NAME:", DATABASES["default"]["NAME"])
